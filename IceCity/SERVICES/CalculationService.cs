@@ -4,36 +4,24 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using IceCity.Models;
+using IceCity.SERVICES;
 
 
 namespace IceCity.Services
 {
     public class CalculationService
     {
-        public double CalculateTotalWorkingTime(List<DailyUsage> usages)
+        private readonly ICostStrategyFactory _factory;
+
+        public CalculationService(ICostStrategyFactory factory)
         {
-            return usages.Sum(u => u.WorkingHours);
+            _factory = factory;
         }
 
-        public double CalculateMedianHeaterValue(List<DailyUsage> usages)
+        public double Calculate(double heaterValue, double workingTime, string type)
         {
-            var ordered = usages
-                .Select(u => u.HeaterValue)
-                .OrderBy(v => v)
-                .ToList();
-
-            int count = ordered.Count;
-
-            if (count % 2 == 0)
-                return (ordered[count / 2 - 1] + ordered[count / 2]) / 2;
-            else
-                return ordered[count / 2];
-        }
-
-        public double CalculateMonthlyAverageCost(double medianValue, double workingTime)
-        {
-            double ratio = workingTime / (24 * 30);
-            return medianValue * ratio;
+            var strategy = _factory.CreateStrategy(type);
+            return strategy.CalculateCost(heaterValue, workingTime);
         }
     }
 }

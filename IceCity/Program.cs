@@ -1,11 +1,14 @@
-﻿using System;
+﻿using IceCity.Services;
+using IceCity.SERVICES;
+using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace IceCity
 {
     class Program
     {
-        static void Main(string[] args)
+        static async Task Main(string[] args)
         {
             string ownerName = GetOwnerName();
 
@@ -17,9 +20,19 @@ namespace IceCity
 
             double medianHeaterValue = CalculateMedianHeaterValue(heaterValues);
 
-            double averageCost = CalculateMonthlyAverageCost(medianHeaterValue, workingTime);
+            Console.Write("Enter heater type (electric/gas/solar): ");
+            string type = Console.ReadLine();
+
+            var factory = new CostStrategyFactory();
+            var service = new CalculationService(factory);
+
+            double averageCost = service.Calculate(medianHeaterValue, workingTime, type);
 
             PrintResult(ownerName, averageCost);
+
+            WeatherService weather = new
+            WeatherService();
+            await weather.GetWeather();
         }
 
         
